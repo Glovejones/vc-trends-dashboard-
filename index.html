@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VC Trend Intelligence Dashboard | 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #f8f9fb;
+    --surface: #ffffff;
+    --surface2: #f1f3f7;
+    --surface3: #e5e8ee;
+    --border: #dde1e8;
+    --text: #1a1d26;
+    --text-dim: #6b7280;
+    --accent: #4f46e5;
+    --accent2: #6366f1;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --orange: #ea580c;
+    --cyan: #0891b2;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .dashboard {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 16px 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 20px 0 16px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+  .header p { color: var(--text-dim); margin-top: 4px; font-size: 0.85rem; }
+  .header .meta {
+    display: flex; justify-content: center; gap: 12px; margin-top: 10px; font-size: 0.72rem; color: var(--text-dim);
+  }
+  .header .meta span {
+    background: var(--surface2); padding: 3px 10px; border-radius: 16px; border: 1px solid var(--border); font-weight: 500;
+  }
+
+  .controls {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center;
+  }
+  .filter-btn {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-dim); cursor: pointer; font-size: 0.75rem; font-family: 'Inter', sans-serif;
+    transition: all 0.15s; font-weight: 600;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-box {
+    margin-left: auto; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.78rem; font-family: 'Inter', sans-serif; width: 220px;
+  }
+  .search-box::placeholder { color: #aaa; }
+  .search-box:focus { outline: none; border-color: var(--accent); }
+
+  .heatmap-wrapper {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .heatmap-scroll {
+    overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 200px);
+  }
+  .heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+  .heatmap-table thead { position: sticky; top: 0; z-index: 10; }
+  .heatmap-table thead th { background: var(--surface); border-bottom: 2px solid var(--border); padding: 0; }
+
+  .heatmap-table th.firm-header {
+    writing-mode: vertical-rl; text-orientation: mixed; padding: 10px 2px 8px;
+    font-size: 0.62rem; font-weight: 700; color: var(--text); letter-spacing: 0.1px;
+    min-width: 28px; text-align: left; white-space: nowrap;
+  }
+  .tier-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-bottom: 3px; }
+  .heatmap-table th.corner-header {
+    text-align: left; padding: 10px 12px; font-weight: 700; font-size: 0.68rem;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px;
+    min-width: 220px; position: sticky; left: 0; background: var(--surface); z-index: 11;
+  }
+  .heatmap-table th.score-header {
+    padding: 10px 6px; font-weight: 700; font-size: 0.68rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.8px; text-align: center; min-width: 44px;
+  }
+  .heatmap-table th.meta-header {
+    padding: 10px 6px; font-weight: 700; font-size: 0.68rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.8px; text-align: left; min-width: 76px;
+  }
+
+  .heatmap-table tbody td {
+    padding: 4px 2px; border-bottom: 1px solid var(--surface2); vertical-align: middle; text-align: center;
+  }
+  .heatmap-table tbody tr:hover { background: #f0f2ff; }
+  .heatmap-table tbody tr:last-child td { border-bottom: none; }
+
+  .trend-name-cell {
+    font-weight: 600; font-size: 0.76rem; text-align: left !important; padding: 6px 12px !important;
+    position: sticky; left: 0; background: var(--surface); z-index: 5; white-space: nowrap;
+  }
+  .heatmap-table tbody tr:hover .trend-name-cell { background: #f0f2ff; }
+  .ft-icon { color: var(--accent); margin-right: 3px; font-size: 0.65rem; font-weight: 800; }
+  .score-cell { font-weight: 800; font-size: 0.82rem; text-align: center !important; }
+  .meta-cell { font-size: 0.66rem; color: var(--text-dim); text-align: left !important; padding-left: 6px !important; font-weight: 500; }
+  .q-cell { text-align: left !important; padding-left: 6px !important; }
+  .qtag {
+    display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.6rem; font-weight: 700; white-space: nowrap;
+  }
+  .q-alpha { background: #dcfce7; color: #15803d; }
+  .q-ts { background: #e0f2fe; color: #0369a1; }
+  .q-hype { background: #fef9c3; color: #a16207; }
+
+  .hc {
+    width: 22px; height: 22px; border-radius: 4px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 700; transition: transform 0.1s;
+  }
+  .hc-on { background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
+  .hc-on:hover { transform: scale(1.25); background: #4338ca; box-shadow: 0 2px 6px rgba(79,70,229,0.25); }
+  .hc-off { background: var(--surface2); color: transparent; }
+
+  /* Detail overlay */
+  .overlay { display:none; position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,0.25); z-index:100; backdrop-filter:blur(2px); }
+  .overlay.active { display:flex; align-items:center; justify-content:center; }
+  .panel {
+    background:var(--surface); border-radius:12px; padding:28px; max-width:600px; width:90%;
+    max-height:80vh; overflow-y:auto; box-shadow:0 16px 48px rgba(0,0,0,0.12); position:relative;
+  }
+  .panel .x {
+    position:absolute; top:12px; right:14px; background:var(--surface2); border:1px solid var(--border);
+    border-radius:5px; width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:0.9rem; color:var(--text-dim);
+  }
+  .panel .x:hover { background:var(--surface3); color:var(--text); }
+  .panel h2 { font-size:1.1rem; font-weight:800; margin-bottom:3px; padding-right:36px; }
+  .panel .pfirm { font-size:0.8rem; color:var(--accent); font-weight:600; margin-bottom:14px; }
+  .panel .psec { margin-bottom:14px; }
+  .panel .psec h4 { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.7px; color:var(--text-dim); font-weight:700; margin-bottom:5px; }
+  .panel .psec p { font-size:0.84rem; line-height:1.6; color:var(--text); }
+  .ptags { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+  .ptag { padding:2px 8px; border-radius:4px; font-size:0.68rem; font-weight:600; background:var(--surface2); color:var(--text-dim); border:1px solid var(--border); }
+  .ptag.hl { background:#ede9fe; color:var(--accent); border-color:#c4b5fd; }
+
+  .panel-actions {
+    margin-top:18px; padding-top:16px; border-top:1px solid var(--border);
+    display:flex; gap:8px; align-items:center;
+  }
+  .panel-btn {
+    padding:9px 20px; border-radius:8px; border:none; font-family:'Inter',sans-serif;
+    font-size:0.82rem; font-weight:700; cursor:pointer; transition:all 0.15s;
+  }
+  .panel-btn.add {
+    background:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(79,70,229,0.2);
+  }
+  .panel-btn.add:hover { background:#4338ca; transform:translateY(-1px); }
+  .panel-btn.add:disabled { opacity:0.4; cursor:default; transform:none; }
+  .panel-btn.add.added {
+    background:var(--green); pointer-events:none;
+  }
+  .panel-btn.close-panel {
+    background:var(--surface2); color:var(--text-dim); border:1px solid var(--border);
+  }
+  .panel-btn.close-panel:hover { border-color:var(--accent); color:var(--text); }
+
+  .legend {
+    display:flex; gap:14px; align-items:center; padding:10px 14px; font-size:0.68rem;
+    color:var(--text-dim); border-top:1px solid var(--border); background:var(--surface2); flex-wrap:wrap;
+  }
+  .legend-item { display:flex; align-items:center; gap:4px; }
+  .legend-dot { width:8px; height:8px; border-radius:3px; }
+
+  /* Tooltips */
+  [title] { position: relative; }
+  .filter-btn[title]:hover::after, .heatmap-table th[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e1e2e;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: normal;
+    width: max-content;
+    max-width: 280px;
+    z-index: 50;
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    writing-mode: horizontal-tb;
+    text-orientation: initial;
+    text-align: left;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .filter-btn[title]:hover::before, .heatmap-table th[title]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #1e1e2e;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  /* Thesis Blender */
+  .blender {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .blender-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,70,229,0.04), rgba(8,145,178,0.04));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .blender-header h2 { font-size: 1.1rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+  .blender-header p { font-size: 0.8rem; color: var(--text-dim); line-height: 1.4; }
+  .blender-badge {
+    background: var(--accent); color:#fff; padding:3px 10px; border-radius:12px;
+    font-size:0.72rem; font-weight:700; white-space:nowrap; flex-shrink:0;
+  }
+
+  /* Queue cards */
+  .queue-area {
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 60px;
+    border-bottom: 1px solid var(--border);
+  }
+  .queue-empty {
+    font-size: 0.82rem;
+    color: #bbb;
+    padding: 12px 0;
+    font-style: italic;
+  }
+  @keyframes slideIn { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+  .queue-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    max-width: 320px;
+    position: relative;
+    animation: slideIn 0.2s ease;
+  }
+  .queue-card .qc-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .queue-card .qc-firm {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(79,70,229,0.1);
+    padding: 1px 7px;
+    border-radius: 3px;
+  }
+  .queue-card .qc-trend {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .queue-card .qc-text {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .queue-card .qc-remove {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 2px;
+    line-height: 1;
+  }
+  .queue-card .qc-remove:hover { color: var(--red); }
+  .queue-card.my-pov {
+    background: rgba(79,70,229,0.06);
+    border-color: var(--accent);
+  }
+  .queue-card.my-pov .qc-firm {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* POV input */
+  .pov-area {
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .pov-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+  .pov-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 80px;
+    max-height: 240px;
+  }
+  .pov-textarea::placeholder { color: #aaa; }
+  .pov-textarea:focus { outline: none; border-color: var(--accent); }
+  .pov-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .blend-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .blend-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.2);
+  }
+  .blend-btn.primary:hover { background: #4338ca; transform: translateY(-1px); }
+  .blend-btn.primary:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+  .blend-btn.secondary { background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); }
+  .blend-btn.secondary:hover { border-color: var(--accent); color: var(--text); }
+  .pov-hint {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  /* Output */
+  .thesis-output {
+    padding: 0 24px 24px;
+    display: none;
+  }
+  .thesis-output.active { display: block; }
+  .thesis-result {
+    background: linear-gradient(135deg, rgba(79,70,229,0.04), rgba(8,145,178,0.04));
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 16px;
+    position: relative;
+  }
+  .thesis-result h3 {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .thesis-text {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .thesis-text p { margin-bottom: 12px; }
+  .thesis-text p:last-child { margin-bottom: 0; }
+  .thesis-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .copy-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e1e2e;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .copy-toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+  /* Added-to-queue flash on heatmap */
+  .hc-on.just-added {
+    background: var(--green) !important;
+    transform: scale(1.3);
+  }
+
+  @media (max-width:768px) {
+    .controls { flex-direction:column; }
+    .search-box { margin-left:0; width:100%; }
+    .blend-input-row { flex-direction: column; }
+    .blend-input-row select { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <h1>VC Trend Intelligence Dashboard</h1>
+    <p>Aggregated trend signals from 36 top US VC firms & analysts — scored by consensus frequency</p>
+    <div class="meta">
+      <span>36 Firms Analyzed</span>
+      <span>35 Trends Mapped</span>
+      <span>2025–2026 Reports</span>
+      <span>Click any ✓ for details</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="filter-btn active" onclick="flt('all',this)" title="Show all 35 trends across every category — no filter applied">All (35)</button>
+    <button class="filter-btn" onclick="flt('fintech',this)" title="Show only trends with a payments or transaction edge — where your fintech thesis intersects with the broader market">Fintech Edge</button>
+    <button class="filter-btn" onclick="flt('infrastructure',this)" title="Infrastructure Layer — foundational technologies like compute, payment rails, data stacks, and settlement systems that everything else is built on">Infrastructure</button>
+    <button class="filter-btn" onclick="flt('application',this)" title="Application Layer — specific use cases and products built on top of platforms: vertical AI tools, compliance, healthcare, dev tools, etc.">Application</button>
+    <button class="filter-btn" onclick="flt('platform',this)" title="Platform Layer — horizontal technologies like AI agents, enterprise AI, and blockchain that enable many applications across industries">Platform</button>
+    <button class="filter-btn" onclick="flt('macro',this)" title="Macro / Market — broad market dynamics: capital flows, IPO cycles, valuation trends, and geographic shifts affecting the entire venture landscape">Macro</button>
+    <input type="text" class="search-box" placeholder="Search trends, firms..." oninput="sq(this.value)" title="Search across trend names, descriptions, firm names, and keywords">
+  </div>
+
+  <div class="heatmap-wrapper">
+    <div class="heatmap-scroll"><table class="heatmap-table" id="ht"></table></div>
+    <div class="legend">
+      <span style="font-weight:600">Legend:</span>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Covered (click for details)</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--surface3)"></span> Not covered</div>
+      <div class="legend-item"><span style="color:var(--accent);font-weight:800">$</span> Fintech/payments relevant</div>
+      <div class="legend-item"><span class="qtag q-alpha">Alpha</span> High conviction, low consensus</div>
+      <div class="legend-item"><span class="qtag q-ts">Table Stakes</span> High consensus</div>
+      <div class="legend-item"><span class="qtag q-hype">Hype</span> Caution</div>
+      <div class="legend-item"><span class="tier-dot" style="background:#4f46e5"></span> Tier 1</div>
+      <div class="legend-item"><span class="tier-dot" style="background:#0891b2"></span> Tier 2</div>
+      <div class="legend-item"><span class="tier-dot" style="background:#16a34a"></span> Tier 3 Fintech</div>
+      <div class="legend-item"><span class="tier-dot" style="background:#9ca3af"></span> Tier 4 Analyst</div>
+    </div>
+  </div>
+  <!-- Thesis Blender -->
+  <div class="blender" id="blenderSection">
+    <div class="blender-header">
+      <div>
+        <h2>Thesis Blender</h2>
+        <p>Click any ✓ above to queue VC perspectives. Add your POV. Hit blend. Get one polished thesis.</p>
+      </div>
+      <span class="blender-badge" id="queueBadge">0 queued</span>
+    </div>
+    <div class="queue-area" id="queueArea">
+      <div class="queue-empty" id="queueEmpty">Click checkmarks in the heatmap above to start building your thesis...</div>
+    </div>
+    <div class="pov-area">
+      <div class="pov-label">Your POV — add your angle, what you're seeing, your conviction</div>
+      <textarea class="pov-textarea" id="povInput" placeholder="e.g. We're seeing agent-to-agent payment rails emerge in our portfolio. Three of our companies are building autonomous treasury products and transaction volumes are 4x what we projected. The infrastructure layer is moving faster than the application layer — we think the real opportunity is in the plumbing, not the apps..."></textarea>
+      <div class="pov-actions">
+        <button class="blend-btn primary" id="blendBtn" onclick="blendThesis()" disabled>Blend into Thesis</button>
+        <button class="blend-btn secondary" onclick="clearAll()">Clear All</button>
+        <span class="pov-hint" id="queueHint">Add VC perspectives + your POV to enable blending</span>
+      </div>
+    </div>
+    <div class="thesis-output" id="thesisOutput"></div>
+  </div>
+  <div class="copy-toast" id="copyToast">Copied to clipboard</div>
+</div>
+
+<div class="overlay" id="ov" onclick="if(event.target===this)cl()">
+  <div class="panel" id="pn"></div>
+</div>
+
+<script>
+const F=[
+  {id:'sequoia',n:'Sequoia',t:1},{id:'a16z',n:'a16z',t:1},{id:'bessemer',n:'Bessemer',t:1},
+  {id:'coatue',n:'Coatue',t:1},{id:'gc',n:'Gen Catalyst',t:1},{id:'insight',n:'Insight',t:1},
+  {id:'kleiner',n:'Kleiner',t:1},{id:'lightspeed',n:'Lightspeed',t:1},{id:'tiger',n:'Tiger Global',t:1},
+  {id:'founders',n:'Founders Fund',t:1},{id:'thrive',n:'Thrive',t:1},{id:'benchmark',n:'Benchmark',t:1},
+  {id:'greylock',n:'Greylock',t:2},{id:'yc',n:'YC',t:2},{id:'nfx',n:'NFX',t:2},
+  {id:'accel',n:'Accel',t:2},{id:'index',n:'Index',t:2},{id:'menlo',n:'Menlo',t:2},
+  {id:'redpoint',n:'Redpoint',t:2},{id:'spark',n:'Spark',t:2},{id:'usv',n:'USV',t:2},
+  {id:'battery',n:'Battery',t:2},{id:'nea',n:'NEA',t:2},{id:'ivp',n:'IVP',t:2},
+  {id:'felicis',n:'Felicis',t:2},{id:'canaan',n:'Canaan',t:2},
+  {id:'khosla',n:'Khosla',t:2},{id:'norwest',n:'Norwest',t:2},
+  {id:'qed',n:'QED',t:3},{id:'ribbit',n:'Ribbit',t:3},{id:'bain_cv',n:'Bain CV',t:3},
+  {id:'cbinsights',n:'CB Insights',t:4},{id:'pitchbook',n:'PitchBook',t:4},
+  {id:'jpmorgan',n:'J.P. Morgan',t:4},{id:'crunchbase',n:'Crunchbase',t:4},{id:'bdo',n:'BDO',t:4},
+];
+
+const tc={1:'#4f46e5',2:'#0891b2',3:'#16a34a',4:'#9ca3af'};
+
+const T=[
+  {n:'AI Agents / Agentic AI',l:'platform',q:'table-stakes',ft:true,
+   f:['sequoia','a16z','bessemer','coatue','gc','insight','kleiner','lightspeed','tiger','founders','thrive','greylock','yc','nfx','accel','index','menlo','redpoint','battery','nea','felicis','khosla','norwest','qed','ribbit','bain_cv','cbinsights','pitchbook','crunchbase','jpmorgan'],
+   d:'Autonomous AI systems executing multi-step workflows without human intervention — from compliance to trading to customer service.',
+   e:'Agent-to-agent commerce rails, autonomous treasury management, AI-driven trading swarms, automated compliance workflows',
+   dt:'Every major VC firm is pounding the table on agentic AI. Sequoia calls 2026 the year of "doers." a16z sees agent-native interfaces replacing web UIs. YC says 50%+ of their batch is building agentic solutions. Greylock is backing agents that execute high-value work, not just copilots. Menlo reports enterprise AI spending hit $37B, tripling YoY.'},
+  {n:'Vertical AI (Industry-Specific)',l:'application',q:'table-stakes',ft:true,
+   f:['a16z','bessemer','insight','kleiner','lightspeed','yc','accel','qed','cbinsights','pitchbook','gc','index','bdo','greylock','menlo','khosla','thrive','felicis','norwest','bain_cv','nea','founders'],
+   d:'AI solutions for specific verticals — healthcare, legal, construction, financial services — replacing horizontal SaaS with domain-specific intelligence.',
+   e:'Vertical fintech in construction payments, healthcare billing, legal escrow, logistics settlement, climate credit transactions',
+   dt:'Bessemer says vertical AI will eclipse legacy vertical SaaS. a16z calls 2026 "multiplayer mode." Khosla is pursuing AI-infused roll-ups of mature businesses. Insight Partners sees fractional-FTE pricing. This is where "fintech on the edges" lives — the payment layer inside every vertical.'},
+  {n:'Enterprise AI / SoR Disruption',l:'platform',q:'table-stakes',ft:true,
+   f:['a16z','bessemer','sequoia','insight','accel','lightspeed','kleiner','gc','tiger','coatue','thrive','greylock','menlo','benchmark','nea','battery','khosla','norwest','bain_cv'],
+   d:'AI collapsing the distance between intent and execution. CRM, ERP, ITSM systems transforming from passive databases to autonomous workflow engines.',
+   e:'AI-native accounting, autonomous ERP for finance, intelligent treasury platforms, AI-driven financial reporting',
+   dt:'a16z says the system of record is losing primacy. Bessemer tracks 88% AI adoption. Menlo reports startups captured 63% of enterprise AI market. Khosla is targeting Fortune 500 "AI-native" transformations with Distyl AI.'},
+  {n:'AI Infra & Compute',l:'infrastructure',q:'table-stakes',ft:false,
+   f:['sequoia','coatue','accel','kleiner','lightspeed','tiger','insight','bessemer','cbinsights','pitchbook','founders','thrive','greylock','nea','benchmark','battery','menlo','redpoint','khosla','felicis'],
+   d:'$4T infrastructure buildout. Data centers, chips, compute supply chain. $202B invested in AI in 2025.',
+   e:'',
+   dt:'Sequoia warns of TSMC/ASML constraints. Coatue projects $650B+ hyperscaler spend. Founders Fund led billion-dollar AI deals alongside a16z and Lightspeed. Thrive invested $1B in OpenAI at $285B valuation. Greylock backs "picks & shovels" infra like Snorkel AI and Baseten.'},
+  {n:'Stablecoin Payment Infra',l:'infrastructure',q:'table-stakes',ft:true,
+   f:['a16z','yc','qed','ribbit','cbinsights','index','jpmorgan','crunchbase','bdo','gc','usv','bain_cv','khosla','norwest'],
+   d:'Stablecoins processed $9T in 2025 (+87% YoY). USD-denominated B2B settlement, cross-border payments, correspondent banking disruption.',
+   e:'Cross-border B2B settlement, SMB invoice payments in emerging markets, stablecoin-native treasury, correspondent banking replacement',
+   dt:'QED says correspondent banking faces its toughest competition yet. a16z frames stablecoins as critical infrastructure. Ribbit\'s Token Factory thesis positions stablecoin rails as foundational. USV has long advocated for decentralized financial infrastructure.'},
+  {n:'Embedded Finance 2.0',l:'application',q:'table-stakes',ft:true,
+   f:['a16z','index','qed','jpmorgan','bdo','cbinsights','gc','lightspeed','pitchbook','crunchbase','bain_cv','norwest','khosla','battery'],
+   d:'AI agents trigger financial actions contextually — instant refunds, just-in-time lending, event-based pricing, automated payouts.',
+   e:'AI-triggered payouts, contextual lending, automated invoicing inside vertical platforms, programmable money flows',
+   dt:'J.P. Morgan identifies embedded payouts and event-based pricing as key frontiers. Bain Capital Ventures has embedded finance as a core focus area. Real-time payments now trigger downstream actions automatically.'},
+  {n:'Cybersecurity + AI Defense',l:'application',q:'table-stakes',ft:true,
+   f:['a16z','nfx','insight','kleiner','cbinsights','lightspeed','tiger','greylock','felicis','bain_cv','nea','battery'],
+   d:'AI automating security operations, closing the talent gap, defending against AI-powered attacks.',
+   e:'Fraud detection, financial crime AI, real-time transaction monitoring, identity verification, deepfake defense',
+   dt:'a16z says AI will break the cycle of repetitive cybersecurity work. Greylock bet $42M on AI agents fixing cybersecurity bottlenecks (Feb 2026). Bain CV lists Security Evolution as a core thesis. Felicis focuses on security and resilience.'},
+  {n:'Dev Tools & AI Coding',l:'application',q:'table-stakes',ft:false,
+   f:['yc','sequoia','a16z','bessemer','accel','tiger','lightspeed','insight','greylock','thrive','benchmark','menlo','redpoint','nea','spark','khosla','felicis'],
+   d:'Cursor, Claude Code, and AI coding tools commoditizing software creation. Cursor reached $500M ARR in 30 months.',
+   e:'',
+   dt:'YC notes the explosion of AI coding tools. Accel reports Cursor reaching $500M ARR in 30 months. Menlo reports product-led growth accounts for 27% of AI app spend — 4x traditional SaaS. Thrive backed Cursor early.'},
+  {n:'AI-Native Financial Services',l:'application',q:'alpha',ft:true,
+   f:['yc','qed','ribbit','a16z','cbinsights','kleiner','index','crunchbase','bain_cv','khosla','thrive'],
+   d:'AI-first hedge funds, autonomous underwriting, intelligent lending, AI-native wealth management.',
+   e:'AI hedge fund swarms, autonomous underwriting, intelligent credit decisioning, AI-driven portfolio management',
+   dt:'YC calls for "AI-native hedge funds" with agent swarms. QED sees AI transforming the financial back office. Bain CV has fintech as a core domain with AI-driven credit and lending focus. Khosla explicitly lists fintech & payments as a primary sector.'},
+  {n:'B2B Payments & Treasury Infra',l:'infrastructure',q:'table-stakes',ft:true,
+   f:['jpmorgan','qed','index','cbinsights','bdo','pitchbook','crunchbase','gc','bain_cv','norwest','battery','usv'],
+   d:'B2B fintech infrastructure for payments, compliance tech, embedded solutions. Capital-efficient, enterprise-focused.',
+   e:'Automated AP/AR, real-time B2B settlement, AI-driven treasury management, cross-border commercial payments',
+   dt:'Multiple sources identify B2B infrastructure as a core 2026 theme. Bain CV has B2B marketplaces and commerce as explicit focus areas. Consumer fintech is oversaturated — funding flows to institutional problems.'},
+  {n:'AI Compliance & RegTech',l:'application',q:'alpha',ft:true,
+   f:['qed','a16z','cbinsights','bdo','jpmorgan','index','yc','bain_cv','norwest','khosla'],
+   d:'Autonomous agents managing KYC, AML, risk flagging, report drafting, false positive resolution.',
+   e:'Automated KYC/AML, autonomous regulatory reporting, AI-driven false positive resolution, compliance-as-code',
+   dt:'QED says autonomous agents will manage the lion\'s share of compliance tasks. Bain CV is incubating AI compliance companies. Winning companies embed policy logic from day one.'},
+  {n:'Real-Time Payments (RTP/FedNow)',l:'infrastructure',q:'table-stakes',ft:true,
+   f:['jpmorgan','qed','cbinsights','bdo','index','crunchbase','pitchbook','norwest','usv'],
+   d:'FedNow, SEPA Instant, UPI, PIX enabling 24/7 settlements. Value in downstream triggers.',
+   e:'RTP-triggered workflows, instant treasury management, real-time liquidity optimization, event-based financial products',
+   dt:'J.P. Morgan identifies six fronts for payment leaders. The shift from batch to real-time enables new product categories.'},
+  {n:'Healthcare AI',l:'application',q:'table-stakes',ft:true,
+   f:['gc','kleiner','lightspeed','a16z','bessemer','accel','cbinsights','greylock','canaan','nea','felicis','menlo','thrive','khosla','norwest'],
+   d:'AI transforming clinical workflows, drug discovery, diagnostics. 22% of healthcare orgs now use domain-specific AI (7x increase YoY).',
+   e:'Healthcare billing automation, claims processing AI, patient payment platforms, HSA/benefits transactions',
+   dt:'Menlo reports 22% healthcare AI adoption — 7x increase over 2024. a16z Bio + Health formed a new fund with Eli Lilly. Canaan maintains a 60/40 tech/healthcare split. Greylock backs healthcare workflow agents like Mandolin.'},
+  {n:'AI-Driven M&A / IPO Wave',l:'macro',q:'table-stakes',ft:true,
+   f:['qed','cbinsights','sequoia','index','crunchbase','pitchbook','tiger','thrive','ivp','benchmark'],
+   d:'IPO window reopening — Circle, Klarna, Chime. M&A in AI agent ecosystem jumped 10x. Figma IPO at $13.5B.',
+   e:'Fintech IPO pipeline (Plaid, Revolut, Monzo, Airwallex), M&A in payments infra, compliance tech consolidation',
+   dt:'QED identifies Circle, Klarna, Chime leading the fintech IPO wave. Thrive saw Figma list at $13.5B on NYSE. Sequoia notes M&A in AI agent ecosystem jumped 10x.'},
+  {n:'Tokenization of Real-World Assets',l:'platform',q:'alpha',ft:true,
+   f:['ribbit','a16z','cbinsights','index','qed','crunchbase','usv','bain_cv'],
+   d:'Blockchain-based tokenization of identity, assets, expertise. Ribbit frames as $41T opportunity.',
+   e:'Tokenized securities trading, real estate fractionalization, carbon credit tokenization, asset-backed stablecoin products',
+   dt:'Ribbit\'s Token Factory thesis is the most bullish — all identity, assets, and expertise will tokenize. a16z sees banks recommending 2-5% crypto exposure. USV has long been a proponent of open protocols for finance.'},
+  {n:'Consumer AI Distribution',l:'application',q:'alpha',ft:true,
+   f:['a16z','yc','nfx','sequoia','lightspeed','thrive','spark','benchmark'],
+   d:'ChatGPT\'s 900M users as distribution channel. Mini-apps, group messaging, agent-native consumer interfaces.',
+   e:'AI-native consumer financial products, agent-mediated purchases, conversational commerce, social payments through AI',
+   dt:'a16z calls this a once-in-a-decade gold rush. Spark and Benchmark have historically backed consumer distribution winners. Thrive sees the consumer AI interface layer as foundational.'},
+  {n:'Capital Efficiency Focus',l:'macro',q:'table-stakes',ft:true,
+   f:['tiger','qed','cbinsights','pitchbook','crunchbase','index','accel','benchmark','ivp','norwest','battery'],
+   d:'Return to fundamentals — profitability, clear unit economics. Cash-burn models face heavy skepticism.',
+   e:'Profitable fintech models, unit economics discipline in payments, sustainable lending margins',
+   dt:'Tiger deploying $2.2B vs $12.7B five years ago with higher conviction per bet. Benchmark is known for discipline. The bifurcated market rewards fundamentals.'},
+  {n:'Mega-Round Concentration',l:'macro',q:'table-stakes',ft:true,
+   f:['cbinsights','pitchbook','crunchbase','tiger','lightspeed','kleiner','founders','thrive','coatue'],
+   d:'Venture funding $469B in 2025 (+47% YoY) but deal count fell 17%. Mega-rounds surged 77% capturing 65% of funding.',
+   e:'Late-stage fintech concentration, payment platform consolidation',
+   dt:'The six largest 2025 rounds all went to AI companies (OpenAI $41B, Anthropic $32.5B). Thrive alone invested $1B in OpenAI. Founders Fund led billion-dollar AI deals.'},
+  {n:'Wealth Accumulation Fintech',l:'application',q:'alpha',ft:true,
+   f:['a16z','ribbit','qed','cbinsights','index','bain_cv'],
+   d:'Shift from wealth preservation to wealth accumulation. Fintechs leveraging tech-stack lead.',
+   e:'Full-stack wealth platforms, crypto-integrated investment products, tokenized alternative investments',
+   dt:'a16z explicitly flags the shift to "wealth accumulation" as a 2026 defining theme. Bain CV has fintech with embedded wealth management as a focus.'},
+  {n:'Physical AI / Robotics',l:'platform',q:'alpha',ft:false,
+   f:['insight','kleiner','yc','coatue','lightspeed','sequoia','founders','khosla','nea','felicis','canaan'],
+   d:'Intelligence in physical systems — manufacturing, logistics, autonomous vehicles. Labor shortages driving adoption.',
+   e:'',
+   dt:'Insight sees physical AI critical in manufacturing. YC wants multimodal models for physical work guidance. Khosla and Founders Fund bet heavily on hard tech.'},
+  {n:'AI-Native Data Stack',l:'infrastructure',q:'table-stakes',ft:true,
+   f:['a16z','bessemer','accel','lightspeed','insight','tiger','greylock','menlo','redpoint','nea','battery'],
+   d:'New data infrastructure for AI workloads — multimodal data, vector databases, AI-native ETL, observability.',
+   e:'Financial data pipelines for AI, real-time transaction analytics, alternative data for credit scoring',
+   dt:'a16z highlights taming multimodal data as a key challenge. Greylock backs infra like Snorkel AI and Baseten. Menlo reports $18B spent on AI infrastructure in 2025.'},
+  {n:'AI Agent Payment Rails',l:'infrastructure',q:'alpha',ft:true,
+   f:['a16z','yc','ribbit','jpmorgan','qed','bain_cv','usv'],
+   d:'Payment rails for agent-to-agent commerce, autonomous purchasing, machine-initiated transactions.',
+   e:'Agent payment APIs, machine-to-machine settlement, autonomous purchasing infra, AI wallet protocols',
+   dt:'As agents transact autonomously, they need payment rails. This creates agent wallets, machine-initiated payments, autonomous budget management.'},
+  {n:'Crypto-TradFi Convergence',l:'platform',q:'alpha',ft:true,
+   f:['a16z','ribbit','cbinsights','qed','index','usv','bain_cv'],
+   d:'Banks recommending 2-5% crypto allocation. Institutional DeFi infrastructure. Crypto entering its "collared shirt" era.',
+   e:'Institutional crypto custody, DeFi-TradFi bridges, crypto-native banking, tokenized securities trading',
+   dt:'a16z notes TradFi increasing crypto exposure. CB Insights says 3 of 4 largest fintech raises went to CeFi-DeFi bridge companies. a16z says crypto is entering its "collared shirt" era.'},
+  {n:'Specialized / Small AI Models',l:'platform',q:'alpha',ft:true,
+   f:['kleiner','bessemer','insight','yc','a16z','greylock','menlo','felicis','khosla'],
+   d:'Era of massive models giving way to small, specialized, domain-tuned models. Enterprise-focused.',
+   e:'Specialized models for credit risk, fraud patterns, regulatory text parsing, transaction classification',
+   dt:'Kleiner says the era of massive general-purpose models as sole solution is over. Greylock backs domain-specific AI. Menlo reports AI deals convert at 2x the rate of traditional SaaS.'},
+  {n:'Payroll & Workforce Finance',l:'application',q:'table-stakes',ft:true,
+   f:['sequoia','yc','qed','bdo','jpmorgan','norwest','battery','ivp'],
+   d:'Earned wage access, AI-driven compensation, benefits optimization. Sequoia published 2026 comp trends report.',
+   e:'Earned wage access, real-time payroll, benefits administration payments, equity compensation platforms',
+   dt:'Sequoia published a 2026 Compensation & Benefits Trends Report. AI skills demand has become structural reality.'},
+  {n:'AI Valuation Normalization',l:'macro',q:'hype',ft:true,
+   f:['qed','tiger','coatue','cbinsights','pitchbook','crunchbase','benchmark','ivp'],
+   d:'AI valuations normalizing as all-in costs clear. 242% AI valuation premium under scrutiny.',
+   e:'AI fintech valuation rationalization, realistic unit economics for AI financial products',
+   dt:'QED says AI valuations will normalize. Tiger warns valuations are elevated. Yet AI-enabled fintechs still command 242% premiums.'},
+  {n:'GovTech AI',l:'application',q:'alpha',ft:true,
+   f:['yc','gc','insight','kleiner','canaan','nea'],
+   d:'AI tools for government agencies — processing applications, tax filings, benefits. Sticky customers, large contracts.',
+   e:'Government payment systems, benefits disbursement, tax processing automation, public procurement payments',
+   dt:'YC calls this a major opportunity. General Catalyst includes defense and government as a core thesis.'},
+  {n:'Global / EM Fintech',l:'macro',q:'alpha',ft:true,
+   f:['gc','qed','ribbit','index','lightspeed','norwest','usv'],
+   d:'General Catalyst pledges $5B for India. Stablecoin adoption in LATAM and MEA. Emerging markets leapfrogging.',
+   e:'Cross-border stablecoin settlement for SMBs, mobile-first payments, EM neobanking, remittance disruption',
+   dt:'General Catalyst\'s $5B India commitment. QED highlights LATAM SMBs settling in USD stablecoins. USV has always championed open networks for financial inclusion.'},
+  {n:'Defense & Security Tech',l:'application',q:'alpha',ft:false,
+   f:['gc','kleiner','nfx','insight','founders','benchmark','canaan','nea'],
+   d:'Defense technology leveraging AI for national security, autonomous systems, intelligence.',
+   e:'',
+   dt:'General Catalyst has defense as a core thesis. Founders Fund is one of the original defense tech investors (Palantir, Anduril). NFX is heavily invested in Israeli cybersecurity.'},
+  {n:'Energy & Climate Infra',l:'infrastructure',q:'alpha',ft:true,
+   f:['gc','coatue','kleiner','lightspeed','khosla','canaan','felicis'],
+   d:'Electrification, energy infra for data centers, climate tech driven by AI compute demand.',
+   e:'Carbon credit trading, green bond infrastructure, energy payment systems, climate finance products',
+   dt:'Coatue is heavily exposed to data center electrification. Khosla Ventures has a long history of climate and cleantech investing. AI compute explosion drives new financial products.'},
+  {n:'InsurTech AI',l:'application',q:'alpha',ft:true,
+   f:['qed','cbinsights','bdo','gc','bain_cv','norwest'],
+   d:'AI-driven underwriting, claims processing, risk assessment. Parametric and usage-based models.',
+   e:'Automated claims payouts, parametric insurance, embedded insurance in payment flows, AI underwriting',
+   dt:'AI enables parametric insurance — automatic payouts triggered by events. Embedded insurance at point of sale. Bain CV has insurance as a commerce adjacency.'},
+  {n:'Generative Media',l:'application',q:'hype',ft:false,
+   f:['a16z','sequoia','lightspeed','accel','thrive','spark','benchmark','greylock'],
+   d:'Multimodal creative tools, AI-generated video, immersive media.',
+   e:'',
+   dt:'a16z published a full State of Generative Media 2026 report. Thrive backed ElevenLabs. Greylock invests in creative AI infra.'},
+  {n:'AV / Mobility Finance',l:'application',q:'hype',ft:true,
+   f:['tiger','kleiner','lightspeed','coatue','founders','khosla'],
+   d:'Autonomous mobility creating new insurance, payment, and logistics financial products.',
+   e:'Usage-based insurance, autonomous fleet financing, mobility payment platforms, logistics settlement automation',
+   dt:'Tiger\'s early Waymo bet is now a portfolio anchor. Founders Fund and Khosla invest heavily in autonomous systems.'},
+  {n:'Product Management AI',l:'application',q:'alpha',ft:false,
+   f:['yc','a16z','insight','greylock'],
+   d:'AI for figuring out WHAT to build — user research, market analysis, product strategy.',
+   e:'',
+   dt:'YC\'s most novel call — as AI coding commoditizes the "how," the "what" becomes the differentiator.'},
+];
+
+let cf='all',sq_='';
+
+function flt(v,b){cf=v;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');render();}
+function sq(v){sq_=v.toLowerCase();render();}
+
+function gf(){
+  let r=[...T];
+  if(cf==='fintech')r=r.filter(t=>t.ft);
+  else if(cf!=='all')r=r.filter(t=>t.l===cf);
+  if(sq_)r=r.filter(t=>(t.n+' '+t.d+' '+t.e+' '+t.f.join(' ')).toLowerCase().includes(sq_));
+  return r.sort((a,b)=>b.f.length-a.f.length);
+}
+
+function sc(n){if(n>=14)return'var(--green)';if(n>=10)return'var(--cyan)';if(n>=6)return'var(--yellow)';return'var(--text-dim)';}
+function ll(l){return{platform:'Platform',application:'Application',infrastructure:'Infrastructure',macro:'Macro'}[l]||l;}
+function qt(q){const m={'alpha':['Alpha','q-alpha'],'table-stakes':['Table Stakes','q-ts'],'hype':['Hype','q-hype']};const[l,c]=m[q]||['—',''];return`<span class="qtag ${c}">${l}</span>`;}
+
+function sd(ti,fi){
+  const t=T[ti],fm=F.find(x=>x.id===fi);
+  const others=t.f.filter(x=>x!==fi).map(x=>F.find(y=>y.id===x)).filter(Boolean);
+  document.getElementById('pn').innerHTML=`
+    <div class="x" onclick="cl()">✕</div>
+    <h2>${t.n}</h2>
+    <div class="pfirm">Covered by: ${fm?fm.n:fi}</div>
+    <div class="psec"><h4>Overview</h4><p>${t.d}</p></div>
+    ${t.e?`<div class="psec"><h4>Your Payments / Transaction Edge</h4><p>${t.e}</p></div>`:''}
+    <div class="psec"><h4>What the Firms Are Saying</h4><p>${t.dt}</p></div>
+    <div class="psec"><h4>All Firms (${t.f.length}/${F.length})</h4>
+      <div class="ptags"><span class="ptag hl">${fm?fm.n:fi}</span>${others.map(o=>`<span class="ptag">${o.n}</span>`).join('')}</div>
+    </div>
+    <div class="psec"><h4>Classification</h4>
+      <div class="ptags"><span class="ptag">${ll(t.l)}</span>${qt(t.q)}${t.ft?'<span class="ptag hl">Fintech Edge</span>':''}</div>
+    </div>`;
+  document.getElementById('ov').classList.add('active');
+}
+function cl(){document.getElementById('ov').classList.remove('active');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cl();});
+
+function render(){
+  const fl=gf();
+  const tierLabel={1:'Tier 1 — Top-tier multi-stage firms with the broadest market view and largest AUM',2:'Tier 2 — Strong generalist and specialist firms with deep domain expertise',3:'Tier 3 — Fintech-specialist firms with direct payments and financial services focus',4:'Tier 4 — Industry analysts and data providers tracking deal flow and market trends'};
+  const fh=F.map(f=>`<th class="firm-header" title="${f.n} (${tierLabel[f.t]})"><span class="tier-dot" style="background:${tc[f.t]}"></span> ${f.n}</th>`).join('');
+  let h=`<thead><tr><th class="corner-header" title="The trend or theme being tracked — ranked by how many firms are covering it. $ means fintech/payments relevant.">Trend</th><th class="score-header" title="Consensus Score — the number of firms (out of 36) that independently flagged this as a major trend in their 2025-2026 reports. Higher = more consensus. Green (14+) = near-universal. Teal (10+) = strong. Yellow (6+) = moderate. Gray = contrarian/niche.">Score</th><th class="meta-header" title="Taxonomy Layer — Infrastructure (foundational rails), Platform (horizontal tech), Application (specific products/use cases), or Macro (market dynamics).">Layer</th><th class="meta-header" title="Signal Classification — Table Stakes: high consensus, you need a position. Alpha: low consensus but high conviction from smart money — where returns are made. Hype: widely discussed but fundamentals are questionable.">Signal</th>${fh}</tr></thead><tbody>`;
+  fl.forEach(t=>{
+    const ri=T.indexOf(t);
+    const cells=F.map(f=>{
+      if(t.f.includes(f.id))return`<td><a class="hc hc-on" onclick="sd(${ri},'${f.id}')" title="${f.n} → ${t.n}">✓</a></td>`;
+      return`<td><span class="hc hc-off">·</span></td>`;
+    }).join('');
+    h+=`<tr><td class="trend-name-cell">${t.ft?'<span class="ft-icon">$</span>':''}${t.n}</td><td class="score-cell" style="color:${sc(t.f.length)}">${t.f.length}</td><td class="meta-cell">${ll(t.l)}</td><td class="q-cell">${qt(t.q)}</td>${cells}</tr>`;
+  });
+  h+='</tbody>';
+  document.getElementById('ht').innerHTML=h;
+}
+
+render();
+
+// ============================================================
+// THESIS BLENDER
+// ============================================================
+const queue = [];
+const dupeSet = new Set();
+
+function updateQueueUI() {
+  const area = document.getElementById('queueArea');
+  const badge = document.getElementById('queueBadge');
+  const btn = document.getElementById('blendBtn');
+  const hint = document.getElementById('queueHint');
+  const empty = document.getElementById('queueEmpty');
+
+  badge.textContent = `${queue.length} queued`;
+
+  if (queue.length === 0) {
+    if (!empty) {
+      area.innerHTML = '<div class="queue-empty" id="queueEmpty">Click checkmarks in the heatmap above to start building your thesis...</div>';
+    }
+    btn.disabled = true;
+    hint.textContent = 'Add VC perspectives + your POV to enable blending';
+    return;
+  }
+
+  const hasPOV = document.getElementById('povInput').value.trim().length > 0;
+  btn.disabled = queue.length < 1;
+  hint.textContent = queue.length > 0 && !hasPOV
+    ? `${queue.length} VC perspective${queue.length>1?'s':''} queued — add your POV below`
+    : `Ready to blend ${queue.length} perspective${queue.length>1?'s':''} with your POV`;
+
+  area.innerHTML = queue.map((entry, i) => `
+    <div class="queue-card${entry.isPOV ? ' my-pov' : ''}">
+      <button class="qc-remove" onclick="removeFromQueue(${i})" title="Remove">✕</button>
+      <div class="qc-head">
+        <span class="qc-firm">${entry.firm}</span>
+        <span class="qc-trend">${entry.trend}</span>
+      </div>
+      <div class="qc-text">${entry.text}</div>
+    </div>
+  `).join('');
+}
+
+function addToQueue(trendIdx, firmId) {
+  const t = T[trendIdx];
+  const f = F.find(x => x.id === firmId);
+  const key = `${trendIdx}-${firmId}`;
+
+  if (dupeSet.has(key)) return; // no dupes
+  dupeSet.add(key);
+
+  // Build a snippet from the trend's details mentioning this firm, or use the description
+  let snippet = t.dt;
+  // Try to extract the sentence about this firm
+  const firmName = f ? f.n : firmId;
+  const sentences = t.dt.split(/\.\s+/);
+  const relevant = sentences.filter(s => s.toLowerCase().includes(firmName.toLowerCase()));
+  if (relevant.length > 0) {
+    snippet = relevant.join('. ') + '.';
+  } else {
+    snippet = t.d;
+  }
+
+  queue.push({
+    firm: f ? f.n : firmId,
+    trend: t.n,
+    text: snippet,
+    trendIdx,
+    firmId,
+    isPOV: false,
+  });
+
+  updateQueueUI();
+
+  // Scroll to blender section smoothly
+  document.getElementById('blenderSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function removeFromQueue(i) {
+  const entry = queue[i];
+  dupeSet.delete(`${entry.trendIdx}-${entry.firmId}`);
+  queue.splice(i, 1);
+  updateQueueUI();
+}
+
+function clearAll() {
+  queue.length = 0;
+  dupeSet.clear();
+  document.getElementById('povInput').value = '';
+  document.getElementById('thesisOutput').innerHTML = '';
+  document.getElementById('thesisOutput').classList.remove('active');
+  updateQueueUI();
+}
+
+// Enable blend button when POV is typed
+document.getElementById('povInput').addEventListener('input', function() {
+  const btn = document.getElementById('blendBtn');
+  const hint = document.getElementById('queueHint');
+  btn.disabled = queue.length < 1;
+  if (queue.length > 0 && this.value.trim()) {
+    hint.textContent = `Ready to blend ${queue.length} perspective${queue.length>1?'s':''} with your POV`;
+  }
+});
+
+// Open detail panel in read mode — user confirms before adding to queue
+function sd(ti, fi) {
+  const t = T[ti], fm = F.find(x => x.id === fi);
+  const others = t.f.filter(x => x !== fi).map(x => F.find(y => y.id === x)).filter(Boolean);
+  const alreadyQueued = dupeSet.has(`${ti}-${fi}`);
+
+  document.getElementById('pn').innerHTML = `
+    <div class="x" onclick="cl()">✕</div>
+    <h2>${t.n}</h2>
+    <div class="pfirm">Covered by: ${fm ? fm.n : fi}</div>
+    <div class="psec"><h4>Overview</h4><p>${t.d}</p></div>
+    ${t.e ? `<div class="psec"><h4>Your Payments / Transaction Edge</h4><p>${t.e}</p></div>` : ''}
+    <div class="psec"><h4>What the Firms Are Saying</h4><p>${t.dt}</p></div>
+    <div class="psec"><h4>All Firms (${t.f.length}/${F.length})</h4>
+      <div class="ptags"><span class="ptag hl">${fm ? fm.n : fi}</span>${others.map(o => `<span class="ptag">${o.n}</span>`).join('')}</div>
+    </div>
+    <div class="psec"><h4>Classification</h4>
+      <div class="ptags"><span class="ptag">${ll(t.l)}</span>${qt(t.q)}${t.ft ? '<span class="ptag hl">Fintech Edge</span>' : ''}</div>
+    </div>
+    <div class="panel-actions">
+      <button class="panel-btn add${alreadyQueued ? ' added' : ''}" id="addBtn" onclick="confirmAdd(${ti},'${fi}')"${alreadyQueued ? ' disabled' : ''}>
+        ${alreadyQueued ? '✓ Added to Thesis' : 'Add to Thesis'}
+      </button>
+      <button class="panel-btn close-panel" onclick="cl()">Close</button>
+    </div>`;
+  document.getElementById('ov').classList.add('active');
+}
+
+function confirmAdd(ti, fi) {
+  addToQueue(ti, fi);
+
+  // Update button state in the panel
+  const btn = document.getElementById('addBtn');
+  btn.textContent = '✓ Added to Thesis';
+  btn.classList.add('added');
+  btn.disabled = true;
+}
+
+function blendThesis() {
+  if (queue.length === 0) return;
+
+  const pov = document.getElementById('povInput').value.trim();
+  const trends = [...new Set(queue.map(e => e.trend))];
+  const firms = [...new Set(queue.map(e => e.firm))];
+  const allContent = queue.map(e => e.text);
+
+  // Build a GP-letter quality blended thesis
+  let paras = [];
+
+  // Opening — set the frame
+  if (trends.length === 1) {
+    paras.push(`<strong>${trends[0]}</strong> has emerged as a defining theme of 2026. Across the venture landscape, ${firms.length} leading firms have independently identified this as a critical investment vector — and our own portfolio data confirms the conviction.`);
+  } else {
+    const trendList = trends.length <= 3 ? trends.join(', ') : trends.slice(0, 3).join(', ') + `, and ${trends.length - 3} adjacent themes`;
+    paras.push(`The convergence of ${trendList} represents one of the most significant investment opportunities we are tracking in 2026. What began as separate signals across the venture landscape has consolidated into a clear, actionable thesis — one that ${firms.length} leading firms are building conviction around simultaneously.`);
+  }
+
+  // Body — weave the VC perspectives into unified prose
+  const contentChunks = queue.map(e => {
+    // Clean up and integrate the snippet naturally
+    let text = e.text.replace(/\.$/, '');
+    return text;
+  });
+
+  // Group by trend for cleaner output
+  const byTrend = {};
+  queue.forEach(e => {
+    if (!byTrend[e.trend]) byTrend[e.trend] = [];
+    byTrend[e.trend].push(e);
+  });
+
+  Object.entries(byTrend).forEach(([trend, entries]) => {
+    if (entries.length === 1) {
+      paras.push(`On <strong>${trend}</strong>: ${entries[0].text}`);
+    } else {
+      const combined = entries.map(e => e.text).join(' ');
+      // Deduplicate overlapping content by taking the longest unique passages
+      paras.push(`The signal on <strong>${trend}</strong> is consistent across ${entries.length} sources. ${combined.substring(0, 500)}${combined.length > 500 ? '.' : ''}`);
+    }
+  });
+
+  // Integrate the user's POV as the conviction layer
+  if (pov) {
+    paras.push(`From our vantage point as investors actively deploying into this space: ${pov}`);
+  }
+
+  // Closing — forward-looking conviction statement
+  if (pov && queue.some(e => T[e.trendIdx] && T[e.trendIdx].ft)) {
+    paras.push(`The fintech and payments infrastructure layer within these trends remains underpenetrated relative to the opportunity. We believe the next 12-18 months will be decisive — the companies building the transaction rails, compliance automation, and settlement infrastructure for these emerging categories will capture outsized value as the application layer matures on top of them.`);
+  } else {
+    paras.push(`We expect these themes to accelerate through 2026 and into 2027 as enterprise adoption crosses the tipping point and infrastructure matures to support production-grade deployments at scale.`);
+  }
+
+  const output = document.getElementById('thesisOutput');
+  output.classList.add('active');
+  output.innerHTML = `
+    <div class="thesis-result">
+      <h3>Your Blended Thesis — Q1 2026</h3>
+      <div class="thesis-text" id="thesisText">
+        ${paras.map(p => `<p>${p}</p>`).join('')}
+      </div>
+      <div class="thesis-actions">
+        <button class="blend-btn primary" onclick="copyThesis()">Copy to Clipboard</button>
+        <button class="blend-btn secondary" onclick="blendThesis()">Re-Blend</button>
+        <button class="blend-btn secondary" onclick="exportThesis()">Export as Markdown</button>
+      </div>
+    </div>`;
+
+  output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyThesis() {
+  const el = document.getElementById('thesisText');
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('copyToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+function exportThesis() {
+  const el = document.getElementById('thesisText');
+  const text = el.innerText;
+  const trends = [...new Set(queue.map(e => e.trend))];
+  const firms = [...new Set(queue.map(e => e.firm))];
+
+  let md = `# Investment Thesis — Q1 2026\n\n`;
+  md += `**Trends:** ${trends.join(', ')}\n\n`;
+  md += `**Sources:** ${firms.join(', ')}, Our POV\n\n---\n\n`;
+  md += text;
+
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `thesis-${new Date().toISOString().slice(0,10)}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+updateQueueUI();
+</script>
+</body>
+</html>
